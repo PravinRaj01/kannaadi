@@ -10,10 +10,10 @@ Select Tamil text in Chrome, tap the small glass icon (or press <kbd>Alt</kbd>+<
 | | |
 | --- | --- |
 | **Install** | [Load it unpacked](#install). Not in a browser store yet. |
-| **Version** | 1.2.2 |
+| **Version** | 1.2.3 |
 | **Runs in** | Chrome 116 or newer, and other Chromium browsers with the side panel API |
 | **Stack** | Manifest V3, vanilla JavaScript, Shadow DOM, plain CSS. No dependencies, no build step. |
-| **Privacy** | Transliteration runs entirely in your browser: no servers, no accounts, no tracking. [Details](#permissions-and-privacy) |
+| **Privacy** | Runs entirely in your browser: no servers, no accounts, no tracking. [Privacy policy](PRIVACY.md) |
 | **License** | [MIT](LICENSE) |
 
 The same words in each spelling style:
@@ -62,7 +62,7 @@ The same words in each spelling style:
 | **Glass icon** | Appears at the end of any Tamil selection, mouse or keyboard. |
 | **Lens view** (default) | A liquid-glass pane laid exactly over the selected text, with the English letters on top at the page's own text size. Follows the text when you scroll, stays inside scroll boxes, and scrolls internally if the selection is taller than what you can see. |
 | **Card view** | The same result in a small floating card beside the selection. |
-| **Copy, Replace, listen** | Copy the English letters, swap them into the page, or press 🔊 to hear the Tamil (when the browser has a Tamil voice). |
+| **Copy, Replace, listen** | Copy the English letters, swap them into the page, or press 🔊 to hear the Tamil (when a Tamil voice is installed on your device). |
 | **Per-word restore** | On normal pages, every replaced word remembers its Tamil. Hover it to restore that one word or everything. A 6-second Undo restores the last batch. |
 | **Native undo where you type** | In inputs, textareas and rich editors the replacement is typed in, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> works. |
 | **Three spelling styles** | Tanglish (tuned on real data), Casual (lighter) and ISO 15919 (academic). |
@@ -295,7 +295,7 @@ The dataset is used only to measure and tune. It is not in this repo and not in 
 | UI isolation | **Shadow DOM** (closed) + one injected stylesheet | Page CSS cannot break the glass, and the glass cannot break the page. |
 | Styling | Plain CSS: `backdrop-filter`, gradients, custom properties, `:has()`, `prefers-color-scheme`, `prefers-reduced-motion` | The liquid-glass look without images or libraries. |
 | Chrome APIs | `storage` (sync and session), `contextMenus`, `commands`, `sidePanel`, `runtime` and `tabs` messaging | Settings, right-click, keyboard shortcut, PDF results. |
-| Speech | Web Speech API (`speechSynthesis`, `ta` voices) | 🔊 only appears when the browser has a Tamil voice. |
+| Speech | Web Speech API (`speechSynthesis`, `ta` voices) | 🔊 only appears when a Tamil voice is installed on the device. Online voices are never used, because they would send the text away. |
 | Engine | Hand-written rule engine with a data-tuned style table | Tamil script is regular enough that rules beat a model on size, speed and privacy for this direction. |
 | Tests | Node's built-in `node:test` | Zero dependencies. |
 | Data tooling | Node script against the Dakshina lexicon | Measures and tunes spellings offline. |
@@ -380,9 +380,7 @@ kannaadi/
 | `contextMenus` | The "Transliterate with Kannaadi" right-click item. |
 | `sidePanel` | Showing results for Chrome's PDF viewer. |
 
-Kannaadi makes **no network requests** of its own, and there is no analytics. Transliteration happens on your machine.
-
-> **One exception: 🔊.** It hands the selected text to the browser's Tamil voice when you press it. Some of those voices are online. In Edge on Windows the Tamil voices are Microsoft's online ones, so the text goes to Microsoft to be spoken ([#21](https://github.com/PravinRaj01/kannaadi/issues/21)).
+Kannaadi makes **no network requests**. Selected text never leaves your machine, and there is no analytics. 🔊 uses only voices installed on your device.
 
 See also the [privacy policy](PRIVACY.md).
 
@@ -395,6 +393,7 @@ See also the [privacy policy](PRIVACY.md).
 - **No icon for text inside a page's own shadow DOM** ([#14](https://github.com/PravinRaj01/kannaadi/issues/14)).
 - **Replace edits the live DOM.** Pages that re-render (some React apps) may undo it.
 - **Tamil PDFs made with legacy fonts** (TSCII, Bamini) often have a broken text layer, so the selected text itself is garbled before Kannaadi sees it.
+- **No 🔊 without an installed Tamil voice.** Edge offers online Tamil voices, but Kannaadi does not use them.
 - **Lens refraction** is simulated with blur and highlights. A true SVG displacement refraction was left out to keep the blur reliable everywhere.
 
 ## Roadmap
