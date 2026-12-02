@@ -62,12 +62,14 @@
     // The stylesheet comes through the background worker and is applied as a constructed sheet: a <link> to
     // chrome-extension:// is refused on some pages (YouTube), and a <style> can be blocked by page CSP.
     const target = host;
+    const root = shadow;
     ready = loadCss().then((css) => {
-      try {
-        const sheet = new CSSStyleSheet();
-        sheet.replaceSync(css);
-        shadow.adoptedStyleSheets = [sheet];
-      } catch (_) { /* unstyled is better than broken */ }
+      // No stylesheet: the extension was updated and this tab still runs the old script, or the worker failed once.
+      // Take the host off the page, so nothing unstyled shows and the next selection starts again with a new one.
+      if (!css) { target.remove(); return; }
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(css);
+      root.adoptedStyleSheets = [sheet];
       target.style.setProperty('visibility', 'visible', 'important');
     });
     document.documentElement.appendChild(host);
