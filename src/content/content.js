@@ -186,8 +186,10 @@
 
   // ---------- shared button helpers ----------
 
+  // Only voices installed on the device. Online ones (every Tamil voice in Edge) would send the selected text away,
+  // and PRIVACY.md promises that never happens.
   function tamilVoice() {
-    try { return speechSynthesis.getVoices().find((v) => /^ta([-_]|$)/i.test(v.lang)) || null; } catch (_) { return null; }
+    try { return speechSynthesis.getVoices().find((v) => v.localService && /^ta([-_]|$)/i.test(v.lang)) || null; } catch (_) { return null; }
   }
 
   async function copyText(text) {

@@ -1,6 +1,6 @@
 {
   "name": "kannaadi",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Browser extension: select Tamil text, read it in English letters (Tanglish) in a glass lens over the text.",
   "private": true,
   "license": "MIT",

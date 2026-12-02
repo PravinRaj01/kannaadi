@@ -1,6 +1,6 @@
 # Privacy Policy: Kannaadi
 
-_Last updated: 13 October 2026_
+_Last updated: 2 December 2026_
 
 Kannaadi is a browser extension that shows Tamil text in English letters. It was built to work entirely on your device.
 
@@ -11,6 +11,8 @@ Kannaadi is a browser extension that shows Tamil text in English letters. It was
 ## What happens to the text you select
 
 Text you select is processed locally, inside your browser, by a small rule-based function. It is shown to you and is never sent anywhere.
+
+The listen button (🔊) reads the Tamil aloud with a voice installed on your device. Kannaadi does not use online voices. If your device has no Tamil voice, the button is not shown.
 
 ## What is stored on your device
 

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Kannaadi - Tamil to English letters",
   "short_name": "Kannaadi",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "homepage_url": "https://github.com/PravinRaj01/kannaadi",
   "description": "Select Tamil text, tap the glass icon (or press Alt+Shift+T) and read it in English letters, right on top of the text.",
   "icons": {
