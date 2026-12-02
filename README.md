@@ -165,7 +165,7 @@ Two properties the rest of the extension relies on, both covered by tests:
 ### From selection to lens
 
 1. **Detect.** `selectionchange` (debounced 250 ms), `mouseup` and `keyup` call `update()`. It snapshots the selection as either a DOM `Range` (a clone, so later selection changes don't affect it) or a text field plus offsets. The icon is shown only if the text contains Tamil (U+0B80–U+0BFF).
-2. **Isolate.** All UI lives in a closed Shadow DOM attached to one `<div id="kannaadi-root">` on `<html>`. Its stylesheet is loaded from the extension (`web_accessible_resources`), and the host stays hidden until the stylesheet has loaded, so nothing flashes unstyled.
+2. **Isolate.** All UI lives in a closed Shadow DOM attached to one `<div id="kannaadi-root">` on `<html>`. The background worker hands over its stylesheet as text, which is applied as a constructed stylesheet, so page security rules cannot block it. The host stays hidden until then, so nothing flashes unstyled.
 3. **Open.** Icon click, the keyboard command and the right-click all call `openView()`, which dedupes double triggers within 300 ms and picks lens or card from settings.
 4. **Lay out the lens.**
    - The lens covers the union of `range.getClientRects()`, clipped to the visible area: the viewport intersected with every ancestor that has `overflow` set.
