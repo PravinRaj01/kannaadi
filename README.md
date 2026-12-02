@@ -183,7 +183,7 @@ There are three strategies, chosen by where the selection is:
 | --- | --- | --- |
 | Normal page text | Each intersected text node is split at the selection edges. Each Tamil word becomes `<kannaadi-w data-ta="வணக்கம்">vanakkam</kannaadi-w>`. | Hover a word for the chip with **↺ Restore** and **Restore all**, the popup's **Restore Tamil**, or the Undo pill. Unwrapping swaps the element back to a text node and calls `normalize()`. |
 | `<input>` / `<textarea>` | `document.execCommand('insertText')` over the selected range, which goes through the browser's own editing and undo stack (falls back to `setRangeText` + an `input` event). | <kbd>Ctrl</kbd>+<kbd>Z</kbd>, or the Undo pill (which types the original back). |
-| `contenteditable` editors | Same `insertText` approach, per text node. No wrapper elements, so nothing leaks into what you are writing. | <kbd>Ctrl</kbd>+<kbd>Z</kbd>, or the Undo pill. |
+| `contenteditable` editors | Same `insertText` approach, for a selection that is one piece of text. No wrapper elements, so nothing leaks into what you are writing. | <kbd>Ctrl</kbd>+<kbd>Z</kbd> (the pill says so). |
 
 ### PDFs and frames
 
@@ -339,6 +339,7 @@ node scripts/eval.js path/to/ta.translit.sampled.train.tsv --worst 40           
 
 - **Tamil script → Latin only.** Typing Tanglish to get Tamil is not supported yet.
 - **No text to select, no transliteration.** Scanned PDFs and images need OCR, which is planned.
+- **Replace in rich editors takes one piece of text at a time.** If the selection has mixed formatting or several paragraphs, Replace is switched off and Copy still works. Editors redraw after each change, so replacing several pieces in a row can lose text.
 - **Replace edits the live DOM.** Pages that re-render (some React apps) may undo it.
 - **Tamil PDFs made with legacy fonts** (TSCII, Bamini) often have a broken text layer, so the selected text itself is garbled before Kannaadi sees it.
 - **Lens refraction** is simulated with blur and highlights. A true SVG displacement refraction was left out to keep the blur reliable everywhere.

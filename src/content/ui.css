@@ -71,6 +71,7 @@
   transition: background 0.12s ease;
 }
 .btn:hover { background: var(--btn-hover); }
+.btn:disabled { background: var(--btn); color: var(--muted); opacity: 0.6; cursor: not-allowed; }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* ---- result card ---- */
@@ -192,6 +193,7 @@
   font-weight: 600;
   animation: rise 0.18s ease-out;
 }
+.pill.note { padding: 7px 14px; white-space: nowrap; }   /* text only, no button */
 
 /* ---- hover chip over a replaced word ---- */
 .chip {
