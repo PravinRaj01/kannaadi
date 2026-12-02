@@ -220,6 +220,15 @@
     return b;
   }
 
+  function replaceButton(snap) {
+    const b = actionButton('Replace', 'Replace the Tamil on the page', () => replace(snap));
+    if (!canReplace(snap)) {
+      b.disabled = true;
+      b.title = 'In an editor, select one piece of text at a time to replace it (no mixed formatting or several paragraphs)';
+    }
+    return b;
+  }
+
   function speakButton(snap) {
     const voice = tamilVoice();
     if (!voice) return null;
@@ -265,7 +274,7 @@
     text.title = snap.text;
 
     const actions = make('div', 'actions');
-    actions.append(copyButton(roman), actionButton('Replace', 'Replace the Tamil on the page', () => replace(snap)));
+    actions.append(copyButton(roman), replaceButton(snap));
     const speak = speakButton(snap);
     if (speak) actions.append(speak);
     actions.append(make('span', 'spacer'), actionButton('✕', 'Close', hideView));
@@ -395,7 +404,7 @@
     const bar = make('div', 'lens-bar');
     bar.append(
       copyButton(roman),
-      actionButton('Replace', 'Replace the Tamil on the page', () => replace(snap)),
+      replaceButton(snap),
       actionButton('Card', 'Show as a card instead', () => showCard(snap)),
     );
     const speak = speakButton(snap);
@@ -420,21 +429,38 @@
     return nodes;
   }
 
-  function replace(snap) {
-    hideView();
-    if (snap.kind === 'field') { replaceField(snap); return; }
-
-    const range = snap.range;
+  // The selected text, one part per text node, leaving out parts that are only spaces.
+  function textParts(range) {
     const parts = [];
     for (const node of textNodesIn(range)) {
       const start = node === range.startContainer ? range.startOffset : 0;
       const end = node === range.endContainer ? range.endOffset : node.length;
-      if (end > start && hasTamil(node.data.slice(start, end))) parts.push({ node, start, end });
+      const text = node.data.slice(start, end);
+      if (text.trim()) parts.push({ node, start, end, tamil: hasTamil(text) });
     }
-    if (!parts.length) return;
+    return parts;
+  }
 
-    const parent = parts[0].node.parentElement;
-    if (parent && parent.isContentEditable) { replaceEditable(parts, snap); return; }
+  const inEditor = (part) => !!part.node.parentElement && part.node.parentElement.isContentEditable;
+
+  // Rich editors redraw after every change, so a second change would land on text nodes that are already gone
+  // (Lexical loses the line, others spread bold). They may also replace everything the user selected, not the part
+  // we point at. So in an editor the whole selection has to be a single piece of text.
+  function canReplace(snap) {
+    if (snap.kind === 'field') return true;
+    const parts = textParts(snap.range);
+    return parts.length < 2 || parts.some((p) => p.tamil && !inEditor(p));
+  }
+
+  function replace(snap) {
+    hideView();
+    if (snap.kind === 'field') { replaceField(snap); return; }
+
+    if (!canReplace(snap)) return;
+    const tamil = textParts(snap.range).filter((p) => p.tamil);
+    if (!tamil.length) return;
+    const parts = tamil.filter((p) => !inEditor(p));   // never put wrapper elements into what the user is writing
+    if (!parts.length) { replaceEditable(tamil[0], snap); return; }
 
     const wrappers = [];
     for (const part of parts) wrapPart(part, wrappers);
@@ -446,7 +472,7 @@
       const r = lastWrapper.getBoundingClientRect();
       if (r.width || r.height) anchor = { x: r.right, y: r.bottom, top: r.top };
     }
-    showPill(() => wrappers.forEach(unwrap), anchor);
+    showPill('Replaced', anchor, () => wrappers.forEach(unwrap));
   }
 
   // <kannaadi-w data-ta="வணக்கம்">vanakkam</kannaadi-w>: the Tamil stays on the element so it can be restored.
@@ -503,50 +529,40 @@
       }
     };
     apply(snap.start, snap.end, out);
-    showPill(() => apply(snap.start, snap.start + out.length, original), snap.anchor);
+    showPill('Replaced', snap.anchor, () => apply(snap.start, snap.start + out.length, original));
   }
 
-  function replaceEditable(parts, snap) {
+  async function replaceEditable({ node, start, end }, snap) {
+    const editHost = node.parentElement.closest('[contenteditable]:not([contenteditable="false"])') || document.body;
+    const before = editHost.textContent;
+    editHost.focus({ preventScroll: true });
+    const original = node.data.slice(start, end);
     const sel = window.getSelection();
-    const editHost = parts[0].node.parentElement.closest('[contenteditable]:not([contenteditable="false"])');
-    if (editHost) editHost.focus();
-
-    const apply = (node, start, end, text) => {
-      const r = document.createRange();
-      r.setStart(node, start);
-      r.setEnd(node, end);
-      sel.removeAllRanges();
-      sel.addRange(r);
-      if (!typeOver(text)) node.replaceData(start, end - start, text);
-    };
-
-    const done = [];
-    for (const p of parts.slice().reverse()) {
-      const original = p.node.data.slice(p.start, p.end);
-      const out = transliterate(original, settings.scheme);
-      apply(p.node, p.start, p.end, out);
-      done.push({ node: p.node, start: p.start, original, out });
+    sel.setBaseAndExtent(node, start, node, end);
+    await new Promise((resolve) => setTimeout(resolve, 30));   // editors read the new selection from an event
+    if (!node.isConnected || !sel.rangeCount || sel.getRangeAt(0).toString() !== original) {
+      showPill('The text changed. Select it again', snap.anchor);
+      return;
     }
-    showPill(() => {
-      for (const d of done.slice().reverse()) {
-        if (d.node.isConnected && d.node.data.slice(d.start, d.start + d.out.length) === d.out) {
-          apply(d.node, d.start, d.start + d.out.length, d.original);
-        }
-      }
-    }, snap.anchor);
+    // The return value is no use here: editors that handle the input themselves cancel it, which reads as a failure.
+    // Never change the node directly instead; that puts the page out of step with the editor's own document.
+    typeOver(transliterate(original, settings.scheme));
+    await new Promise((resolve) => setTimeout(resolve, 60));   // let the editor redraw
+    const undoKey = /mac/i.test(navigator.platform) ? '⌘Z' : 'Ctrl+Z';
+    showPill(editHost.textContent !== before ? 'Replaced. ' + undoKey + ' to undo' : 'This editor blocked Replace. Use Copy', snap.anchor);
   }
 
-  // ---------- "Replaced / Undo" pill ----------
+  // ---------- pill: what Replace did, with Undo where Kannaadi can do it itself ----------
 
-  async function showPill(undo, anchor) {
+  async function showPill(text, anchor, undo) {
     ensureHost();
     await ready;
     hidePill();
     pillEl = make('div', 'pill');
-    pillEl.append(
-      make('span', null, 'Replaced'),
-      actionButton('Undo', 'Put the Tamil text back', () => { undo(); hidePill(); }),
-    );
+    pillEl.setAttribute('role', 'status');
+    pillEl.append(make('span', null, text));
+    if (undo) pillEl.append(actionButton('Undo', 'Put the Tamil text back', () => { undo(); hidePill(); }));
+    else pillEl.classList.add('note');
     shadow.appendChild(pillEl);
     place(pillEl, anchor, 8);
     pillTimer = setTimeout(hidePill, 6000);
