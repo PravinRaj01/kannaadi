@@ -50,6 +50,7 @@
    * Style keys. Where a stop sits decides its spelling:
    *   Init = word start / after another consonant   Med = between vowels
    *   Nas  = after a nasal (ங் ஞ் ண் ந் ம் ன்)       Gem = second half of a doubled consonant
+   * sStop is ச after ட் or ற், where it is said and typed ch (கட்சி katchi, முயற்சி muyarchi).
    */
   // Tanglish: values tuned with scripts/eval.js against the Dakshina Tamil lexicon (people shown a Tamil word,
   // typing it in Latin letters). Every alternative for the doubled dental (paththi) scored 5 points worse.
@@ -57,7 +58,7 @@
     aa: 'aa', aaFinal: 'aa', ee: 'ee', oo: 'oo', ae: 'ae', au: 'au',
     zh: 'zh', v: 'v', sh: 'sh', nj: 'gn', fa: 'f',
     kInit: 'k', kMed: 'g', kNas: 'g', kGem: 'kk',
-    sInit: 's', sMed: 's', sNas: 'j', sGem: 'chch',
+    sInit: 's', sMed: 's', sNas: 'j', sGem: 'chch', sStop: 'ch',
     tInit: 't', tMed: 'd', tNas: 'd', tGem: 'tt',
     thInit: 'th', thMed: 'th', thNas: 'th', thGem: 'thth',
     pInit: 'p', pMed: 'p', pNas: 'b', pGem: 'pp',
@@ -93,6 +94,7 @@
     sMed: { all: ['s', 'c', 'ch'], tang: ['s', 'ch'] },
     sNas: { all: ['j', 'ch', 's'], tang: ['j', 'ch'] },
     sGem: { all: ['cch', 'chch', 'ch', 'ss', 's'], tang: ['cch', 'chch', 'ss'] },
+    sStop: { all: ['ch', 's'], tang: ['ch', 's'] },
     tInit: { all: ['t', 'd'], tang: ['t', 'd'] },
     tMed: { all: ['d', 't'], tang: ['d', 't'] },
     tNas: { all: ['d', 't'], tang: ['d', 't'] },
@@ -168,6 +170,7 @@
         return c === 'ச' ? 'ch' : s[prefix + 'Init'];
       }
       if (c === 'ச' && pos === 'Nas' && prev.ch !== 'ஞ') return s.sMed;
+      if (c === 'ச' && prevPure && (prev.ch === 'ட' || prev.ch === 'ற')) return s.sStop;
       return s[prefix + pos];
     }
 
