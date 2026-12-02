@@ -29,6 +29,10 @@ const tanglish = [
   ['க்ஷ', 'ksha'],
   ['ஞானம்', 'gnaanam'],
   ['அஃது', 'ahthu'],
+  ['கட்சி', 'katchi'],
+  ['காட்சி', 'kaatchi'],
+  ['முயற்சி', 'muyarchi'],
+  ['உயர்சாதி', 'uyarsaathi'],
 ];
 
 for (const [tamil, roman] of tanglish) {
@@ -41,6 +45,8 @@ const casual = [
   ['பச்சை', 'pachai'],
   ['பத்தி', 'paththi'],
   ['வணக்கம்', 'vanakkam'],
+  ['கட்சி', 'katchi'],
+  ['முயற்சி', 'muyarchi'],
 ];
 for (const [tamil, roman] of casual) {
   test('casual: ' + tamil + ' -> ' + roman, () => assert.equal(transliterate(tamil, 'casual'), roman));
@@ -51,6 +57,7 @@ const iso = [
   ['நன்றி', 'naṉṟi'],
   ['தமிழ்', 'tamiḻ'],
   ['ஆசிரியர்', 'āciriyar'],
+  ['கட்சி', 'kaṭci'],
 ];
 for (const [tamil, roman] of iso) {
   test('iso: ' + tamil + ' -> ' + roman, () => assert.equal(transliterate(tamil, 'iso'), roman));

@@ -210,10 +210,10 @@ There are three strategies, chosen by where the selection is:
 
 | Metric | Before tuning | Tanglish | Casual |
 | --- | --- | --- | --- |
-| Attested spellings matched (train) | 35.4% | 41.2% | 39.9% |
-| Attested spellings matched (held-out test) | | 41.5% | |
-| Most common spelling matched, top-1 (test) | | 58.4% | |
-| Any attested spelling matched (test) | | 81.1% | |
+| Attested spellings matched (train) | 35.4% | 41.6% | 40.3% |
+| Attested spellings matched (held-out test) | | 41.7% | |
+| Most common spelling matched, top-1 (test) | | 58.7% | |
+| Any attested spelling matched (test) | | 81.4% | |
 
 Why "only" about 42%:
 
@@ -300,7 +300,7 @@ kannaadi/
 Requirements: Node 18+ (tests use `node:test`) and Chrome or another Chromium browser.
 
 ```bash
-npm test                  # 47 engine tests, no install needed
+npm test                  # 54 engine tests, no install needed
 npm run icons             # Windows only: regenerate icons/
 ```
 
